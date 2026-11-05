@@ -34,17 +34,16 @@ const CARD2 = { from: 13, to: 21 };
 const CARD3 = { from: 21, to: 30 };
 const TOTAL_SEC = 30;
 
-// Subtitle phrases, timed to the 12.8s ElevenLabs take.
-// Refine with silence detection once voiceover.mp3 is in /public.
+// Subtitle phrases, timed to pauses detected in voiceover.mp3 (take 1, 12.8s)
 const SUBS = [
-  { from: 0.0, to: 1.5, text: "Hi, I'm Victoria." },
-  { from: 1.5, to: 5.7, text: "5 years teaching Russian manicure & podo-pedicure." },
-  { from: 5.7, to: 10.2, text: "Dozens of my students started a new career — and a new chapter in life." },
-  { from: 10.2, to: 12.9, text: "This course is where it begins." },
+  { from: 0.0, to: 1.6, text: "Hi, I'm Victoria." },
+  { from: 1.7, to: 5.6, text: "5 years teaching Russian manicure & podo-pedicure." },
+  { from: 5.8, to: 10.4, text: "Dozens of my students started a new career — and a new chapter in life." },
+  { from: 10.7, to: 12.9, text: "This course is where it begins." },
 ];
 
 type Props = {
-  clips: string[]; // files inside public/clips, played in order
+  clips: { file: string; sec: number }[]; // files inside public/clips, played in order
   voiceover: string | null; // file inside public/
 };
 
@@ -52,7 +51,7 @@ const ease = Easing.bezier(0.16, 1, 0.3, 1);
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 
 // ---------- Top: footage ----------
-const Footage: React.FC<{ clips: string[] }> = ({ clips }) => {
+const Footage: React.FC<{ clips: Props["clips"] }> = ({ clips }) => {
   const frame = useCurrentFrame();
   const { durationInFrames } = useVideoConfig();
 
@@ -71,18 +70,22 @@ const Footage: React.FC<{ clips: string[] }> = ({ clips }) => {
     );
   }
 
-  const per = Math.ceil(durationInFrames / clips.length);
+  let start = 0;
   return (
     <>
-      {clips.map((c, i) => (
-        <Sequence key={c} from={i * per} durationInFrames={per}>
+      {clips.map((c) => {
+        const from = start;
+        start += s(c.sec);
+        return (
+        <Sequence key={c.file} from={from} durationInFrames={s(c.sec)}>
           <OffthreadVideo
-            src={staticFile(`clips/${c}`)}
+            src={staticFile(`clips/${c.file}`)}
             muted
             style={{ width: "100%", height: "100%", objectFit: "cover" }}
           />
         </Sequence>
-      ))}
+        );
+      })}
     </>
   );
 };
@@ -323,7 +326,19 @@ export const MyComposition = () => {
       fps={FPS}
       width={W}
       height={H}
-      defaultProps={{ clips: [] as string[], voiceover: null as string | null }}
+      defaultProps={{
+        // 0–13s Victoria teaching, 13–21s technique close-ups, 21–30s finished results
+        clips: [
+          { file: "01_0142.mp4", sec: 4.5 },
+          { file: "02_0170.mp4", sec: 4.5 },
+          { file: "03_0140.mp4", sec: 4 },
+          { file: "04_0145.mp4", sec: 4 },
+          { file: "05_1078.mp4", sec: 4 },
+          { file: "06_2417.mp4", sec: 4.5 },
+          { file: "07_2824.mp4", sec: 4.5 },
+        ],
+        voiceover: "voiceover.mp3" as string | null,
+      }}
     />
   );
 };
