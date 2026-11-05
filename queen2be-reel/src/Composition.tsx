@@ -332,7 +332,7 @@ export const MyComposition = () => {
           { file: "01_0142.mp4", sec: 4.5 },
           { file: "02_0170.mp4", sec: 4.5 },
           { file: "03_0140.mp4", sec: 4 },
-          { file: "04_0145.mp4", sec: 4 },
+          { file: "04_0938.mp4", sec: 4 },
           { file: "05_1078.mp4", sec: 4 },
           { file: "06_2417.mp4", sec: 4.5 },
           { file: "07_2824.mp4", sec: 4.5 },
